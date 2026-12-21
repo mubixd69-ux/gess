@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://5uy8s11mnmsj"]
+
+[node name="Tile" type="ColorRect" unique_id=446245801]
+offset_right = 80.0
+offset_bottom = 80.0
