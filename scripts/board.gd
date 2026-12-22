@@ -117,7 +117,8 @@ func handle_click(x, y):
 			selected_square = Vector2i(-1, -1)
 			reset_tile_colors()
 		else:
-			move_piece(selected_square, clicked)
+			if is_valid_move(selected_square, clicked):
+				move_piece(selected_square, clicked)
 			selected_square = Vector2i(-1, -1)
 			reset_tile_colors()
 
@@ -128,6 +129,83 @@ func move_piece(from_square, to_square):
 	
 	draw_pieces()
 
+func is_path_clear(from_square, to_square):
+	var step_x = signi(to_square.x - from_square.x)
+	var step_y = signi(to_square.y - from_square.y)
+	
+	var x = from_square.x + step_x
+	var y = from_square.y + step_y
+	
+	while x != to_square.x or y != to_square.y:
+		if board_state[y][x] != "":
+			return false
+		x += step_x
+		y += step_y
+	return true
+	
 
+func is_valid_move(from_square, to_square):
+	var piece = board_state[from_square.y][from_square.x]
+	var target = board_state[to_square.y][to_square.x]
+	
+	if piece == "":
+		return false
+	
+	var color = piece.split("_")[0]
+	var type = piece.split("_")[1]
+	
+	if target != "" and target.split("_")[0] == color:
+		return false
+	
+	var dx = to_square.x - from_square.x
+	var dy = to_square.y - from_square.y
+	
+	var dir = -1 if color == "w" else 1
+	
+	if type == "pawn":
+		if dx == 0 and dy == dir and target == "":
+			return true
+		
+		var start_row = 6 if color == "w" else 1
+		if dx == 0 and dy == dir * 2 and target == "" and from_square.y == start_row:
+			if board_state[from_square.y + dir][from_square.x] == "":
+				return true
+		
+		if abs(dx) == 1 and dy == dir and target != "":
+			return true
+		
+		return false
+	
+	if type == "knight":
+		if (abs(dx) == 1 and abs(dy) == 2) or (abs(dx) == 2 and abs(dy) == 1):
+			return true
+		return false
+	
+	if type == "king":
+		if abs(dx) <= 1 and abs(dy) <= 1:
+			return true
+		return false
+	
+	if type == "rook":
+		if dx != 0 and dy != 0:
+			return false
+		return is_path_clear(from_square, to_square)
+	
+	if type == "bishop":
+		if abs(dx) != abs(dy):
+			return false
+		return is_path_clear(from_square, to_square)
+	
+	if type == "queen":
+		if dx != 0 and dy != 0 and abs(dx) != abs(dy):
+			return false
+		return is_path_clear(from_square, to_square)
+	
+	return false
+	
+		
+	
+	
+	
 	
 	
