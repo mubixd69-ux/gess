@@ -7,6 +7,8 @@ var tiles = []
 var board_state = []
 var piece_nodes = []
 var selected_square = Vector2i(-1, -1)
+var current_turn = "w"
+
 var light_color = Color(0.93, 0.93, 0.85)
 var dark_color = Color(0.45, 0.35, 0.25)
 var select_color = Color(0.95, 0.85, 0.35)
@@ -128,7 +130,15 @@ func move_piece(from_square, to_square):
 	board_state[from_square.y][from_square.x] = ""
 	
 	draw_pieces()
-
+	
+	if current_turn == "w":
+		current_turn = "b"
+	else:
+		current_turn = "w"
+	
+	get_window().title = "turn: " + current_turn
+		
+	
 func is_path_clear(from_square, to_square):
 	var step_x = signi(to_square.x - from_square.x)
 	var step_y = signi(to_square.y - from_square.y)
@@ -153,6 +163,9 @@ func is_valid_move(from_square, to_square):
 	
 	var color = piece.split("_")[0]
 	var type = piece.split("_")[1]
+	
+	if color != current_turn:
+		return false
 	
 	if target != "" and target.split("_")[0] == color:
 		return false
